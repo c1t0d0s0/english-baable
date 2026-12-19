@@ -1,6 +1,7 @@
 import './styles.css';
 import { COURSES, findScene } from './data/scenes';
 import { renderCloset } from './ui/closet';
+import { renderDebug } from './ui/debug';
 import { noRuby } from './ui/dom';
 import { renderCourse, renderHome } from './ui/home';
 import { renderLesson } from './ui/lesson';
@@ -9,7 +10,7 @@ const app = document.getElementById('app')!;
 let cleanup: (() => void) | void;
 let first = true;
 
-// #/ … ホーム、#/course/mid … 場面をえらぶ、#/scene/mid-shop … 場面、#/closet … きがえ
+// #/ … ホーム、#/course/mid … 場面をえらぶ、#/scene/mid-shop … 場面、#/closet … きがえ、#/debug … モコの毛の確認 (リンクはない)
 function route(): void {
   cleanup?.();
   cleanup = undefined;
@@ -26,6 +27,9 @@ function route(): void {
   } else if (page === 'closet') {
     title = 'モコのきがえ';
     renderCloset(app);
+  } else if (page === 'debug') {
+    title = 'デバッグ';
+    renderDebug(app);
   } else cleanup = renderHome(app);
   document.title = title ? `${title} | Baable` : 'Baable ひつじと話す英語';
   window.scrollTo(0, 0);
