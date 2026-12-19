@@ -1,6 +1,11 @@
+import { makePlan } from '../core/daily';
+import { addDays, dayKey, isDay } from '../core/day';
 import { MAX_WOOL, WEARS } from '../core/rewards';
+import { getSave } from '../core/storage';
+import { greetingsFor } from '../data/greetings';
+import { COURSES } from '../data/scenes';
 import type { Mood } from '../data/types';
-import { h } from './dom';
+import { h, noRuby } from './dom';
 import { makeSheep } from './sheep';
 
 const MOODS: [Mood, string][] = [
@@ -11,7 +16,40 @@ const MOODS: [Mood, string][] = [
   ['happy', 'よろこぶ'],
 ];
 
-/** 確認用。毛の長さごとのモコを一覧で見る。保存データは書きかえない */
+/** 選んだ日の「きょうのモコ」の内容と、モコのひとことを見る */
+function dailyPreview(): HTMLElement {
+  let day = dayKey();
+  const input = h('input', { class: 'btn', type: 'date', 'aria-label': '日付', value: day });
+  const list = h('ul');
+  const draw = () => {
+    input.value = day;
+    const chats = greetingsFor(new Date(`${day}T09:00`)).slice(0, 3).map((c) => c[0]);
+    list.replaceChildren(
+      ...COURSES.map((c) =>
+        h('li', {}, h('a', { href: `#/daily/${c.id}/${day}` }, `${noRuby(c.grades)}を遊ぶ`), ` ${makePlan(getSave(), c.id, day).ids.join('、')}`)),
+      h('li', {}, `朝のひとこと: ${chats.join(' / ')}`),
+    );
+  };
+  const move = (n: number) => () => {
+    day = addDays(day, n);
+    draw();
+  };
+  input.addEventListener('change', () => {
+    if (isDay(input.value)) day = input.value;
+    draw();
+  });
+  draw();
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'きょうのモコ'),
+    h('p', { class: 'hint' }, '今の記録をもとに、選んだ日の内容を出します。先の日の内容は、それまでの遊び方で変わります。'),
+    h('div', { class: 'row', style: 'margin: 1rem 0' }, h('button', { class: 'btn', type: 'button', onclick: move(-1) }, '前の日'), input, h('button', { class: 'btn', type: 'button', onclick: move(1) }, '次の日')),
+    list,
+  );
+}
+
+/** 確認用。日がわりの内容と、毛の長さごとのモコを一覧で見る。保存データは書きかえない */
 export function renderDebug(app: HTMLElement): void {
   let mood: Mood = 'idle';
   let wear: string | null = null;
@@ -46,7 +84,9 @@ export function renderDebug(app: HTMLElement): void {
       'main',
       { class: 'page closet' },
       h('nav', { class: 'top' }, h('a', { class: 'btn', href: '#/' }, 'ホーム')),
-      h('h1', { tabindex: '-1' }, 'デバッグ: モコの毛'),
+      h('h1', { tabindex: '-1' }, 'デバッグ'),
+      dailyPreview(),
+      h('h2', { style: 'margin: 2rem 0 1rem' }, 'モコの毛'),
       choices('表情', MOODS, mood, (value) => (mood = value)),
       choices<string | null>('かざり', [[null, 'かざりなし'], ...WEARS.map((w): [string, string] => [w.id, w.name])], wear, (value) => (wear = value)),
       list,

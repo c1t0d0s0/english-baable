@@ -51,7 +51,7 @@ describe('保存', () => {
   it('こわれた記録は、読めるところだけ使う', () => {
     expect(parseSave('{{{')).toEqual(emptySave());
     expect(parseSave('null')).toEqual(emptySave());
-    expect(parseSave('{"done":{"a":2,"b":"x","c":-1},"wear":3,"slow":true}')).toEqual({ done: { a: 2 }, wear: null, slow: true });
+    expect(parseSave('{"done":{"a":2,"b":"x","c":-1},"wear":3,"slow":true}')).toEqual({ ...emptySave(), done: { a: 2 }, slow: true, wool: 2 });
   });
   it('書いた記録を、次に開いたときに読める', async () => {
     const box = new Map<string, string>();

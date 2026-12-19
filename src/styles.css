@@ -457,8 +457,211 @@ rt {
   filter: grayscale(1);
 }
 
-.closet-link {
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1.5rem;
+}
+
+/* ---- きょうのモコ ---- */
+.daily {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.daily h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font: 600 1.7rem / 1.4 var(--hand);
+  color: var(--yellow);
+}
+
+.daily-courses {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.daily-courses .btn {
+  min-height: 3rem;
+  border: 2px solid var(--c);
+}
+
+.daily-courses .picked {
+  background: var(--c);
+  color: var(--bg);
+}
+
+/* ---- 日がわりゲーム ---- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.cards.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.card {
+  --art: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 7rem;
+  padding: 0.4rem;
+  border: 2px solid var(--rule);
+  border-radius: 0.9rem;
+  background: var(--rule-soft);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.card.open {
+  background: var(--board);
+}
+
+.card.paired {
+  border-color: var(--c);
+}
+
+.card .word-en {
+  overflow-wrap: anywhere;
+}
+
+.quad {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.odd-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spot {
+  position: relative;
+}
+
+.spot .sheep {
+  position: absolute;
+  right: -2.2rem;
+  bottom: 0;
+  width: 3.6rem;
+}
+
+/* ---- カレンダー ---- */
+.calendar {
+  max-width: 28rem;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.calendar-head .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.calendar-title {
+  min-width: 9rem;
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.calendar-week,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+}
+
+.calendar-week {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.calendar-days li {
+  position: relative;
+  height: 3rem;
+  border-radius: 0.5rem;
+  background: var(--board);
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.calendar-days .today {
+  outline: 2px solid var(--yellow);
+}
+
+.stamp {
+  position: absolute;
+  inset: auto 0 0.2rem;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+/* ---- へや ---- */
+.room {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 3 / 2;
+  margin: 0.5rem 0 1rem;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  /* かべと、ゆか */
+  background: linear-gradient(#3d5d6b 0 58%, #f4f0e2 58% 60%, #8a6748 60%);
+}
+
+.room .sheep {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 30%;
+  translate: -50% 0;
+}
+
+.room-item {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.15;
+  translate: -50% 0;
+  cursor: pointer;
+}
+
+.room-tools {
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.room-tools .hint {
+  margin: 0;
+}
+
+.yarn {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.shelf-art {
+  margin: auto;
+  font-size: 2.6rem;
+  line-height: 1.3;
 }
 
 .count {
@@ -843,6 +1046,14 @@ rt {
   margin: 0.5rem auto 1rem;
 }
 
+.daily-end h1 {
+  font-size: clamp(2rem, 9vw, 3.2rem);
+}
+
+.daily-end .end-sheep .sheep {
+  width: min(45vw, 11rem);
+}
+
 .end-goal {
   font-size: 1.3rem;
   font-weight: 700;
@@ -904,6 +1115,9 @@ rt {
 
 /* 横長の画面では、題名と羊をとなりにならべる */
 @media (min-width: 44rem) {
+  .daily-courses {
+    grid-template-columns: repeat(3, 1fr);
+  }
   .hero {
     display: grid;
     grid-template-columns: auto 1fr;

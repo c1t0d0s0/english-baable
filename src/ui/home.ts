@@ -1,20 +1,12 @@
-import { clearedCount, ownedWears } from '../core/rewards';
+import { dayKey } from '../core/day';
+import { canShear, clearedCount, ownedWears } from '../core/rewards';
 import { getSave } from '../core/storage';
+import { greetingsFor } from '../data/greetings';
 import { COURSES, type Course } from '../data/scenes';
 import type { Scene } from '../data/types';
 import { art, h, ruby } from './dom';
 import { makeSheep } from './sheep';
 import { canSpeak, speak, stopSpeaking, voicesReady } from './speech';
-
-/** モコをタップしたときのひとこと */
-const CHATS: [string, string][] = [
-  ['Hello!', 'こんにちは！'],
-  ["Let's talk!", 'お話(はなし)しよう！'],
-  ['Baa!', 'めえ！'],
-  ['I like you!', 'きみがすきだよ！'],
-  ['How are you today?', '今日(きょう)の気分(きぶん)はどう？'],
-  ['Nice to see you!', '会(あ)えてうれしいな！'],
-];
 
 /** 英語の声がない端末での案内。声が見つかれば何も出さない */
 export function voiceNotice(): HTMLElement {
@@ -29,17 +21,33 @@ export function voiceNotice(): HTMLElement {
 
 const isDone = (s: Scene) => Boolean(getSave().done[s.id]);
 
+/** 日がわりの遊びの入り口。前に遊んだ学年を目立たせる */
+function dailyCard(): HTMLElement {
+  const save = getSave();
+  const done = save.days.includes(dayKey());
+  const last = save.plans.at(-1)?.course;
+  return h(
+    'section',
+    { class: 'daily chalk', 'aria-labelledby': 'daily-title' },
+    h('h2', { id: 'daily-title' }, 'きょうのモコ', done && h('span', { class: 'done-mark' }, 'できた')),
+    h('p', {}, ruby(done ? '今日(きょう)のスタンプをもらったよ。また明日(あした)ね！' : '今日(きょう)だけの、4つの遊(あそ)び')),
+    h('div', { class: 'daily-courses' }, ...COURSES.map((c) => h('a', { class: `btn ${c.id}${!done && c.id === last ? ' picked' : ''}`, href: `#/daily/${c.id}` }, h('span', {}, ruby(c.grades))))),
+  );
+}
+
 export function renderHome(app: HTMLElement): () => void {
+  // 行事や時間、曜日、季節に合わせた、モコのひとこと
+  const chats = greetingsFor(new Date());
   const sheep = makeSheep('wave');
-  const en = h('p', { class: 'bubble-en', lang: 'en' }, CHATS[0][0]);
-  const ja = h('p', { class: 'bubble-ja' }, ruby(CHATS[0][1]));
+  const en = h('p', { class: 'bubble-en', lang: 'en' }, chats[0][0]);
+  const ja = h('p', { class: 'bubble-ja' }, ruby(chats[0][1]));
   let n = 0;
   const chat = () => {
-    n = (n + 1) % CHATS.length;
-    en.textContent = CHATS[n][0];
-    ja.replaceChildren(ruby(CHATS[n][1]));
+    n = (n + 1) % chats.length;
+    en.textContent = chats[n][0];
+    ja.replaceChildren(ruby(chats[n][1]));
     sheep.setMood(n % 2 ? 'happy' : 'wave');
-    void speak(CHATS[n][0], { onStart: () => sheep.setTalking(true) }).then(() => sheep.setTalking(false));
+    void speak(chats[n][0], { onStart: () => sheep.setTalking(true) }).then(() => sheep.setTalking(false));
   };
 
   const course = (c: Course) =>
@@ -77,12 +85,14 @@ export function renderHome(app: HTMLElement): () => void {
         ),
       ),
       voiceNotice(),
+      dailyCard(),
       h('ul', { class: 'courses' }, ...COURSES.map(course)),
       h(
-        'a',
-        { class: 'btn closet-link', href: '#/closet' },
-        ruby('モコのきがえ'),
-        h('span', { class: 'count' }, `${ownedWears(save).length}こ`),
+        'div',
+        { class: 'home-links' },
+        h('a', { class: 'btn', href: '#/closet' }, 'モコのきがえ', h('span', { class: 'count' }, `${ownedWears(save).length}こ`)),
+        h('a', { class: 'btn', href: '#/room' }, 'モコのへや', h('span', { class: 'count' }, canShear(save) ? '✂️ けがり できるよ' : `${save.items.length}こ`)),
+        h('a', { class: 'btn', href: '#/calendar' }, 'スタンプ', h('span', { class: 'count' }, `${save.days.length}こ`)),
       ),
       clearedCount(save) === 0 && h('p', { class: 'hint' }, ruby('場面(ばめん)を終(お)えると、モコの毛(け)がふわふわに育(そだ)つよ。')),
     ),
