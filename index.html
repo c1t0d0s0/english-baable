@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Baable は、ひつじのモコと英語でやりとりして遊ぶ、小学生のためのサイトです。聞く・返事をえらぶ・読む・なぞって書くを、1 場面 5 分ほどで楽しめます。" />
+    <meta name="theme-color" content="#14211c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Baable ひつじと話す英語</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- チョークの線のざらつき。枠線にだけ使う -->
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="wave" />
+        <feDisplacementMap in="SourceGraphic" in2="wave" scale="5" result="line" />
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9" result="dust" />
+        <feColorMatrix in="dust" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.6" result="holes" />
+        <feComposite in="line" in2="holes" operator="in" />
+      </filter>
+    </svg>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

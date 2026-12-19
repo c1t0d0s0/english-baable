@@ -1,0 +1,925 @@
+/* 黒板とチョーク。Wordlynx の暗い画面の配色をもとに、端末の設定によらずいつも黒板にする */
+:root {
+  --bg: #14211c;
+  --board: #1d2f28;
+  --rule: #4f8a76;
+  --rule-soft: #2f4a40;
+  --ink: #eef1e4;
+  --muted: #a3b3a8;
+  --yellow: #ffe08a;
+  --pink: #ffb3a7;
+  --blue: #a9d6ee;
+  --c: var(--yellow);
+  --ui: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+  --hand: 'Klee One', 'UD Digi Kyokasho N-R', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 500 1rem / 1.7 var(--ui);
+  /* 黒板消しのあと */
+  background:
+    radial-gradient(60rem 14rem at 15% 12rem, rgb(238 241 228 / 5%), transparent 70%),
+    radial-gradient(50rem 12rem at 95% 40rem, rgb(238 241 228 / 4%), transparent 70%),
+    var(--bg);
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+rt {
+  font-size: 0.55em;
+  font-weight: 500;
+}
+
+.low {
+  --c: var(--yellow);
+}
+.mid {
+  --c: var(--pink);
+}
+.high {
+  --c: var(--blue);
+}
+
+.page {
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+/* ---- チョークでかいた枠。ゆがみは線にだけかけて、文字は読みやすいままにする ---- */
+.chalk {
+  position: relative;
+  border: 0;
+  background: none;
+}
+
+.chalk::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--line, var(--c));
+  border-radius: 1.1rem;
+  filter: url(#chalk);
+  pointer-events: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.2rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--board);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn.primary {
+  min-width: 11rem;
+  min-height: 3.5rem;
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--bg);
+  font-size: 1.2rem;
+}
+
+.btn.small {
+  padding: 0.2rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.btn[aria-pressed='true'] {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--bg);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.notice {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--yellow);
+  background: var(--board);
+  font-size: 0.95rem;
+}
+
+/* ---- 絵 ---- */
+/* 端末の絵文字を先に使い、ない端末でだけ Web フォントの絵文字を読みこむ */
+.art,
+.emoji {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+.art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--art, 2.5rem);
+  line-height: 1.2;
+  height: 1.25em;
+}
+
+.swatch {
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--ink);
+  border-radius: 48% 52% 55% 45% / 52% 47% 53% 48%;
+}
+
+.letter {
+  font-family: var(--hand);
+  font-weight: 600;
+  color: var(--yellow);
+}
+
+.letter.long {
+  font-size: 0.55em;
+}
+
+.clock {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* ---- 羊とふきだし ---- */
+.stage {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 3vw, 1.5rem);
+}
+
+.sheep {
+  flex: none;
+  width: clamp(7rem, 30vw, 12rem);
+}
+
+.sheep-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sheep-shadow {
+  fill: rgb(0 0 0 / 25%);
+}
+
+.eyes-happy,
+.mouth-open,
+[data-mood='happy'] .eyes-open {
+  display: none;
+}
+
+[data-mood='happy'] .eyes-happy,
+.talking .mouth-open {
+  display: inline;
+}
+
+.talking .mouth-shut {
+  display: none;
+}
+
+.sheep-arm {
+  transform-origin: 138px 136px;
+}
+
+[data-mood='wave'] .sheep-arm {
+  rotate: -75deg;
+}
+
+.sheep-head {
+  transform-origin: 100px 112px;
+}
+
+[data-mood='tilt'] .sheep-head {
+  rotate: 13deg;
+}
+
+.sheep-all {
+  transform-origin: 100px 192px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-mood='wave'] .sheep-arm {
+    animation: wave 0.45s ease-in-out 4 alternate;
+  }
+  [data-mood='tilt'] .sheep-head {
+    transition: rotate 0.25s ease-out;
+  }
+  [data-mood='nod'] .sheep-head {
+    animation: nod 0.4s ease-in-out 2;
+  }
+  [data-mood='happy'] .sheep-all {
+    animation: hop 0.42s ease-out 2;
+  }
+  .talking .mouth-open {
+    transform-origin: 100px 105px;
+    animation: talk 0.24s ease-in-out infinite alternate;
+  }
+  .miss {
+    animation: miss 0.35s ease-in-out;
+  }
+}
+
+@keyframes wave {
+  from {
+    rotate: -50deg;
+  }
+  to {
+    rotate: -95deg;
+  }
+}
+@keyframes nod {
+  50% {
+    translate: 0 7px;
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1.03 0.97;
+  }
+  45% {
+    translate: 0 -16px;
+    scale: 0.98 1.03;
+  }
+}
+@keyframes talk {
+  from {
+    scale: 1 0.45;
+  }
+}
+@keyframes miss {
+  25% {
+    translate: -6px 0;
+  }
+  75% {
+    translate: 6px 0;
+  }
+}
+
+.bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 6.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border-radius: 1.4rem;
+  background: var(--ink);
+  color: #1c2a4a;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -0.8rem;
+  top: 50%;
+  border: 0.5rem solid transparent;
+  border-right-color: var(--ink);
+  border-left: 0;
+  border-right-width: 0.9rem;
+}
+
+.bubble-en {
+  font: 600 clamp(1.25rem, 5vw, 1.75rem) / 1.35 var(--hand);
+  text-wrap: balance;
+}
+
+.bubble-ja {
+  font-size: 0.95rem;
+  color: #46536a;
+}
+
+.bubble-wait {
+  font-size: 1.4rem;
+  color: #46536a;
+}
+
+.bubble:has(.bubble-en:not([hidden])) .bubble-wait {
+  display: none;
+}
+
+.bubble-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.bubble-tools .btn {
+  border-color: #8d9bb0;
+  background: none;
+}
+
+.bubble :focus-visible {
+  outline-color: #1c2a4a;
+}
+
+/* ---- ホーム ---- */
+.hero h1 {
+  font: 600 clamp(3.5rem, 17vw, 7rem) / 1 var(--hand);
+  letter-spacing: -0.03em;
+}
+
+.hero-title p {
+  margin-top: 0.4rem;
+  font-size: 1.1rem;
+}
+
+.home .stage {
+  margin: 1rem 0 1.75rem;
+}
+
+.home .sheep {
+  width: clamp(9rem, 38vw, 15rem);
+}
+
+.sheep-button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 2rem;
+  background: none;
+  cursor: pointer;
+}
+
+.home .bubble {
+  flex: 0 1 auto;
+  min-height: 5rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.courses,
+.scenes {
+  display: grid;
+  gap: 1rem;
+}
+
+.course {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+}
+
+.course-grade {
+  grid-row: span 2;
+  font: 600 1.45rem / 1.5 var(--hand);
+  color: var(--c);
+}
+
+.course-text,
+.scene-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.course-text strong,
+.scene-text strong {
+  font-size: 1.2rem;
+}
+
+.course-scenes {
+  --art: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.course-scenes .todo {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.closet-link {
+  margin-top: 1.5rem;
+}
+
+.count {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.hint {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+/* ---- 場面をえらぶ ---- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.course-page h1,
+.closet h1 {
+  font: 600 2rem / 1.5 var(--hand);
+  color: var(--c);
+}
+
+.lead {
+  margin-bottom: 1.25rem;
+}
+
+.scene {
+  --art: 2.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  text-decoration: none;
+}
+
+.scene .art {
+  flex: none;
+  width: 1.4em;
+}
+
+.scene-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.scene-en {
+  font-family: var(--hand);
+  font-weight: 600;
+  color: var(--c);
+}
+
+.scene-goal {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.done-mark {
+  flex: none;
+  padding: 0.35rem 0.7rem;
+  border: 2px solid var(--c);
+  border-radius: 999px;
+  color: var(--c);
+  font-size: 0.85rem;
+  font-weight: 700;
+  rotate: -8deg;
+}
+
+/* ---- 場面 ---- */
+.lesson .top h1 {
+  flex: 1;
+  text-align: center;
+  font: 600 1.15rem / 1.5 var(--hand);
+}
+
+.slow {
+  padding-inline: 0.9rem;
+}
+
+.fence {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.fence [aria-current='step'] {
+  color: var(--c);
+  font-weight: 700;
+}
+
+.fence-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--rule-soft);
+}
+
+.fence-bar span {
+  display: block;
+  height: 100%;
+  background: var(--c);
+  transform-origin: left;
+}
+
+.ask {
+  margin: 1rem 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+
+.choices {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.pictures {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.low .pictures {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.choice {
+  --line: var(--rule);
+  --art: clamp(3rem, 14vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  padding: 0.75rem;
+  border-radius: 1.1rem;
+  cursor: pointer;
+}
+
+.choice-ja {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.choice-en {
+  font: 600 1.35rem / 1.4 var(--hand);
+}
+
+.replies .choice {
+  --art: 2.4rem;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 1.1rem;
+  text-align: left;
+}
+
+.replies .art {
+  flex: none;
+  width: 1.5em;
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.replies .choice-ja {
+  color: var(--muted);
+}
+
+.replies + .btn {
+  display: flex;
+  margin: 1rem auto 0;
+}
+
+.spellings {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.hit {
+  --line: var(--c);
+  background: var(--board);
+}
+
+.choice:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .choice:not(:disabled):hover,
+  .scene:hover,
+  .course:hover,
+  .wear:not(:disabled):hover {
+    background: var(--board);
+    border-radius: 1.1rem;
+  }
+}
+
+.words {
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: 0.5rem;
+}
+
+.word {
+  --art: 2.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  border: 2px solid transparent;
+  border-radius: 0.9rem;
+  background: var(--board);
+  cursor: pointer;
+}
+
+.word.heard {
+  border-color: var(--c);
+}
+
+.word-en {
+  font: 600 1.05rem / 1.35 var(--hand);
+}
+
+.word .choice-ja {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.subject {
+  --art: 4.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.foot {
+  display: flex;
+  justify-content: center;
+  min-height: 3.5rem;
+  margin-top: 1.5rem;
+}
+
+/* ---- なぞり書き ---- */
+.trace-box {
+  margin-bottom: 1rem;
+  border-radius: 1rem;
+  background: var(--board);
+}
+
+.tracer {
+  display: block;
+  width: 100%;
+  max-height: 17rem;
+  /* 指でなぞっている間、画面が動かないようにする */
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.tracer .rule,
+.tracer .base {
+  stroke: var(--rule);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2.5;
+}
+
+.tracer .base {
+  stroke: var(--pink);
+  stroke-dasharray: none;
+}
+
+.guides path,
+.inks path {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guides path {
+  stroke: #4a6459;
+}
+
+.guides .now {
+  stroke: #7d9a8c;
+}
+
+.inks path {
+  stroke: var(--ink);
+}
+
+.start {
+  fill: var(--yellow);
+  pointer-events: none;
+}
+
+/* ---- 文を作る ---- */
+.sentence,
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.2rem;
+}
+
+.sentence {
+  margin-bottom: 1.25rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 3px solid var(--pink);
+}
+
+.tokens {
+  justify-content: center;
+}
+
+.token {
+  min-height: 3rem;
+  padding: 0.2rem 1rem;
+  border: 2px solid var(--rule);
+  border-radius: 0.7rem;
+  background: var(--board);
+  font: 600 1.35rem / 1.4 var(--hand);
+  cursor: pointer;
+}
+
+.sentence .token {
+  border-color: var(--c);
+}
+
+.token:disabled {
+  cursor: default;
+}
+
+.sentence-end {
+  font: 600 1.8rem / 1 var(--hand);
+}
+
+/* ---- よりみち・おわり・きがえ ---- */
+.culture {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  font-size: 1.05rem;
+  line-height: 2;
+}
+
+.culture-kind {
+  color: var(--c);
+  font-weight: 700;
+}
+
+.culture-says {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.end {
+  text-align: center;
+}
+
+.end h1 {
+  font: 600 clamp(3rem, 14vw, 5rem) / 1.2 var(--hand);
+  color: var(--c);
+}
+
+.end-sheep .sheep,
+.closet-sheep .sheep {
+  width: min(70vw, 17rem);
+  margin: 0.5rem auto 1rem;
+}
+
+.end-goal {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.wears {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.85rem;
+}
+
+.wear {
+  --line: var(--rule);
+  width: 100%;
+  height: 100%;
+  min-height: 10rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.wear .sheep {
+  width: 6.5rem;
+}
+
+.wear[aria-pressed='true'] {
+  --line: var(--yellow);
+  color: var(--yellow);
+}
+
+.wear:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.locked {
+  margin: auto;
+  font: 600 2.5rem / 1 var(--hand);
+}
+
+@media (max-width: 30rem) {
+  .course {
+    grid-template-columns: 1fr;
+  }
+  .course-grade {
+    grid-row: auto;
+  }
+  .low .pictures {
+    gap: 0.5rem;
+  }
+  .spellings {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 横長の画面では、題名と羊をとなりにならべる */
+@media (min-width: 44rem) {
+  .hero {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .hero h1 {
+    font-size: 6rem;
+  }
+  .home .stage {
+    gap: 1rem;
+  }
+  .home .sheep {
+    width: 11.5rem;
+  }
+  .pictures {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
